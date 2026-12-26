@@ -1,5 +1,7 @@
 # 📈 TradeSim - Stock Trading Platform (Java Swing + SQLite)
 
+**Live demo (runs in the browser):** https://codealphastocktradingplatform.vercel.app/
+
 A desktop **stock trading simulator** built with **Java 17, Swing, FlatLaf and SQLite**. Practice buying and selling with ₹10,00,000 of virtual money in a live, simulated market, and track your portfolio performance over time.
 
 > Built as **Task: Stock Trading Platform** for the **CodeAlpha Java Programming Internship**.

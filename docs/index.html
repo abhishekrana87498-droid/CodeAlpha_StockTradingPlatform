@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeSim | Live Demo</title>
+<style>
+:root{--bg:#0A0F1E;--side:#0E1426;--card:#131A2E;--line:#1F2A44;--tx:#F1F5F9;--mut:#9AA6C3;--gain:#34D399;--loss:#FB7185;--ind:#7C8CFF;--amb:#F59E0B;--track:#2A3757}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 Inter,"Segoe UI",system-ui,sans-serif;display:flex;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+aside{width:220px;background:var(--side);padding:18px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;flex-shrink:0}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--ind);display:grid;place-items:center;color:#0A0F1E;font-weight:800}
+.brand b{font-size:18px}.brand b i{color:var(--ind);font-style:normal}.brand small{display:block;color:var(--mut);font-size:11px}
+nav button{background:none;text-align:left;padding:12px 14px;border-radius:10px;color:var(--mut);font-weight:600;width:100%;transition:.2s}
+nav button:hover{background:#161e38;color:var(--tx)}
+nav button.on{background:#1E2850;color:#D5DCFF;box-shadow:inset 3px 0 var(--ind)}
+.live{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:var(--mut)}
+.live b{color:var(--tx);display:flex;align-items:center;gap:8px;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--gain);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #34d39922;opacity:.6}}
+main{flex:1;padding:22px 26px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:26px}header p{color:var(--mut)}
+.btn{background:var(--card);border:1px solid var(--line);padding:8px 14px;border-radius:10px;transition:.15s}
+.btn:hover{border-color:var(--ind)}.btn.red{color:var(--loss)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:16px}
+.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi i{display:block;width:26px;height:4px;border-radius:4px;margin-bottom:10px}
+.kpi small{color:var(--mut);font-weight:700;letter-spacing:.04em;font-size:11px}
+.kpi b{display:block;font-size:22px;margin:4px 0}.kpi span{color:var(--mut);font-size:12px}
+.layout{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+.layout>*{min-width:0}body{overflow-x:hidden}.page{display:none}.page.on{display:block;animation:slide .35s ease}
+@keyframes slide{from{opacity:0;transform:translateX(34px)}}
+.rise{animation:rise .5s both}@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.tools{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+input,select{background:var(--card);border:1px solid var(--line);color:var(--tx);padding:9px 12px;border-radius:10px;font:inherit}
+input{flex:1;min-width:140px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.chip{background:var(--card);border:1px solid var(--line);padding:6px 14px;border-radius:20px;white-space:nowrap;color:var(--mut)}
+.chip.on{background:var(--ind);color:#0A0F1E;font-weight:700;border-color:var(--ind)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px}
+.grid.big{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;position:relative;transition:transform .18s,border-color .18s;overflow:hidden}
+.sc:hover{transform:translateY(-3px);border-color:var(--ind)}.sc.sel{border:2px solid var(--ind)}
+.sc h4{font-size:15px}.sc small{color:var(--mut);font-size:11.5px}
+.sc .p{font-size:19px;font-weight:700;margin-top:6px}
+.pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11.5px;font-weight:700;margin-top:6px}
+.up{color:var(--gain)}.dn{color:var(--loss)}.pill.up{background:#34d39922}.pill.dn{background:#fb718522}
+.star{position:absolute;right:12px;top:10px;font-size:18px;color:var(--mut);background:none}.star.on{color:var(--amb)}
+.spark{position:absolute;right:10px;bottom:30px;width:46%;height:52px}
+.sc .f{display:flex;justify-content:space-between;margin-top:14px;font-size:11px;color:var(--mut)}
+.held{background:#7c8cff30;color:var(--ind);padding:1px 8px;border-radius:10px;font-weight:700}
+.flashU{animation:fu .9s}.flashD{animation:fd .9s}
+@keyframes fu{from{background:#34d39930}}@keyframes fd{from{background:#fb718530}}
+.ticket label{color:var(--mut);display:flex;justify-content:space-between;margin:8px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.seg button{padding:9px;border-radius:10px;background:#0e1426;border:1px solid var(--line)}
+.seg .b.on{background:#10B981}.seg .s.on{background:#EF4444}
+.qty{display:flex;gap:6px;margin:6px 0}.qty input{text-align:center}
+.go{width:100%;padding:12px;border-radius:12px;font-weight:700;background:#10B981;margin-top:8px}.go.sell{background:#EF4444}
+.err{color:var(--loss);font-size:12px;min-height:16px;margin-top:6px}
+canvas{width:100%;display:block}
+.pf{display:grid;grid-template-columns:300px 1fr;gap:16px}
+.hold{display:grid;grid-template-columns:1fr auto;gap:4px 10px;position:relative;margin-bottom:10px;border-left:5px solid}
+.hold .bar{grid-column:1/3;height:7px;background:var(--track);border-radius:7px;overflow:hidden}
+.hold .bar i{display:block;height:100%;transition:width 1s}
+.hold .acts{grid-column:1/3;display:flex;gap:8px;justify-content:flex-end}
+.hold .acts button{padding:5px 14px;border-radius:8px;font-weight:600}
+.tl{position:relative;padding-left:150px}
+.te{position:relative;margin-bottom:10px}
+.te time{position:absolute;left:-150px;width:118px;text-align:right;top:14px;font-size:12px;color:var(--mut)}
+.te time b{display:block;color:var(--tx);font-size:13px}
+.te:before{content:"";position:absolute;left:-18px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent)}
+.te:after{content:"";position:absolute;left:-13px;top:34px;bottom:-24px;width:2px;background:var(--line)}
+.te:last-child:after{display:none}
+.te .card{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.empty{color:var(--mut);text-align:center;padding:40px}
+.hero{background:linear-gradient(120deg,#1E2850,#131A2E);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.dl{background:var(--ind);color:#0A0F1E;font-weight:700;padding:10px 18px;border-radius:12px;text-decoration:none}
+.movers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.movers div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
+#toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-90px);background:var(--card);border:1px solid var(--ind);padding:10px 20px;border-radius:12px;transition:.4s;z-index:20}
+#toast.on{transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media(max-width:1000px){.layout,.pf{grid-template-columns:1fr}aside{display:none}.tl{padding-left:0}.te time{position:static;text-align:left;width:auto}.te:before,.te:after{display:none}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo">↗</div><div><b>Trade<i>Sim</i></b><small>Virtual trading desk</small></div></div>
+  <nav id="nav"></nav>
+  <div class="live"><b><span class="dot"></span><span id="liveT">Market is live</span></b>Prices update every 2 s<br><br>Simulated prices. Not real market data or advice.</div>
+</aside>
+<main>
+  <header>
+    <div><h1 id="title"></h1><p id="sub"></p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="pause">Pause Market</button><button class="btn red" id="reset">Reset Account</button>
+      <a class="dl" href="https://github.com/abhishekrana87498-droid/CodeAlpha_StockTradingPlatform/releases" target="_blank" rel="noopener">⬇ Desktop app (Java)</a>
+    </div>
+  </header>
+  <div class="kpis" id="kpis"></div>
+  <div class="layout">
+    <section id="pages">
+      <div class="page" id="p-dash"></div>
+      <div class="page" id="p-market"></div>
+      <div class="page" id="p-port"></div>
+      <div class="page" id="p-watch"></div>
+      <div class="page" id="p-hist"></div>
+    </section>
+    <div id="side">
+      <div class="card" style="margin-bottom:14px"><b id="chTitle">Select a stock</b> <span id="chHead" style="float:right;font-weight:700"></span><canvas id="chart" height="220"></canvas></div>
+      <div class="card ticket">
+        <b>Place order</b> <small style="color:var(--mut)" id="tkSym"></small>
+        <div class="seg"><button class="b on" id="tb">Buy</button><button class="s" id="ts">Sell</button></div>
+        <div class="qty"><button class="btn" id="qm">−</button><input id="q" type="number" min="1" value="1"><button class="btn" id="qp">+</button><button class="btn" id="qmax">Max</button></div>
+        <label>Price per share<span id="tkP">-</span></label><label>Estimated cost<b id="tkC">-</b></label>
+        <label>Cash after order<span id="tkA">-</span></label><label>You hold<span id="tkH">-</span></label>
+        <div class="err" id="err"></div><button class="go" id="go">Buy</button>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="toast"></div><canvas id="fx"></canvas>
+<script>
+const DATA=[["TCS","Tata Consultancy Services","IT",3900.0,0.0018],["INFY","Infosys","IT",1550.0,0.002],["WIPRO","Wipro","IT",480.0,0.0022],["HCLTECH","HCL Technologies","IT",1650.0,0.0021],["TECHM","Tech Mahindra","IT",1520.0,0.0024],["LTIM","LTIMindtree","IT",5400.0,0.0025],["PERSISTENT","Persistent Systems","IT",5200.0,0.0028],["COFORGE","Coforge","IT",6300.0,0.0029],["MPHASIS","Mphasis","IT",2800.0,0.0026],["HDFCBANK","HDFC Bank","Banking",1650.0,0.0016],["ICICIBANK","ICICI Bank","Banking",1180.0,0.0018],["SBIN","State Bank of India","Banking",780.0,0.0025],["KOTAKBANK","Kotak Mahindra Bank","Banking",1800.0,0.0017],["AXISBANK","Axis Bank","Banking",1100.0,0.0021],["INDUSINDBK","IndusInd Bank","Banking",1000.0,0.0027],["BANKBARODA","Bank of Baroda","Banking",245.0,0.0027],["PNB","Punjab National Bank","Banking",105.0,0.003],["IDFCFIRSTB","IDFC First Bank","Banking",70.0,0.0032],["FEDERALBNK","Federal Bank","Banking",190.0,0.0024],["AUBANK","AU Small Finance Bank","Banking",650.0,0.0027],["BAJFINANCE","Bajaj Finance","Finance",6900.0,0.0023],["BAJAJFINSV","Bajaj Finserv","Finance",1650.0,0.0022],["SBILIFE","SBI Life Insurance","Finance",1450.0,0.0019],["HDFCLIFE","HDFC Life Insurance","Finance",640.0,0.002],["ICICIPRULI","ICICI Prudential Life","Finance",620.0,0.0022],["SHRIRAMFIN","Shriram Finance","Finance",2800.0,0.0026],["CHOLAFIN","Cholamandalam Finance","Finance",1300.0,0.0026],["LICI","Life Insurance Corporation","Finance",950.0,0.0021],["RELIANCE","Reliance Industries","Energy",2850.0,0.0022],["ONGC","Oil and Natural Gas Corp","Energy",260.0,0.0023],["NTPC","NTPC","Energy",350.0,0.002],["POWERGRID","Power Grid Corporation","Energy",310.0,0.0017],["COALINDIA","Coal India","Energy",430.0,0.0021],["BPCL","Bharat Petroleum","Energy",310.0,0.0024],["IOC","Indian Oil Corporation","Energy",140.0,0.0024],["GAIL","GAIL India","Energy",190.0,0.0022],["ADANIGREEN","Adani Green Energy","Energy",1700.0,0.0035],["ADANIENT","Adani Enterprises","Energy",2400.0,0.0034],["ITC","ITC Limited","FMCG",430.0,0.0015],["HINDUNILVR","Hindustan Unilever","FMCG",2400.0,0.0014],["NESTLEIND","Nestle India","FMCG",2300.0,0.0014],["BRITANNIA","Britannia Industries","FMCG",5000.0,0.0016],["DABUR","Dabur India","FMCG",520.0,0.0017],["TATACONSUM","Tata Consumer Products","FMCG",1050.0,0.0019],["MARICO","Marico","FMCG",640.0,0.0017],["GODREJCP","Godrej Consumer Products","FMCG",1200.0,0.0019],["TATAMOTORS","Tata Motors","Automobile",950.0,0.003],["MARUTI","Maruti Suzuki","Automobile",11500.0,0.0018],["MAHINDRA","Mahindra and Mahindra","Automobile",2900.0,0.0023],["EICHERMOT","Eicher Motors","Automobile",4800.0,0.0021],["HEROMOTOCO","Hero MotoCorp","Automobile",4500.0,0.002],["TVSMOTOR","TVS Motor Company","Automobile",2400.0,0.0024],["ASHOKLEY","Ashok Leyland","Automobile",220.0,0.0027],["SUNPHARMA","Sun Pharmaceutical","Pharma",1750.0,0.0018],["DRREDDY","Dr Reddys Laboratories","Pharma",1250.0,0.0017],["CIPLA","Cipla","Pharma",1500.0,0.0017],["DIVISLAB","Divis Laboratories","Pharma",5200.0,0.0021],["LUPIN","Lupin","Pharma",2100.0,0.0023],["APOLLOHOSP","Apollo Hospitals","Pharma",6800.0,0.002],["TATASTEEL","Tata Steel","Metals",150.0,0.0028],["JSWSTEEL","JSW Steel","Metals",920.0,0.0026],["HINDALCO","Hindalco Industries","Metals",640.0,0.0026],["VEDL","Vedanta","Metals",440.0,0.003],["LT","Larsen and Toubro","Infrastructure",3600.0,0.0021],["ULTRACEMCO","UltraTech Cement","Infrastructure",10500.0,0.0017],["GRASIM","Grasim Industries","Infrastructure",2500.0,0.0019],["AMBUJACEM","Ambuja Cements","Infrastructure",570.0,0.0021],["DLF","DLF","Infrastructure",800.0,0.0028],["ADANIPORTS","Adani Ports","Infrastructure",1300.0,0.0027],["BHARTIARTL","Bharti Airtel","Telecom",1520.0,0.0019],["TITAN","Titan Company","Consumer",3400.0,0.0019],["ASIANPAINT","Asian Paints","Consumer",2900.0,0.0017],["PIDILITIND","Pidilite Industries","Consumer",3000.0,0.0016],["TRENT","Trent","Consumer",6500.0,0.0027],["DMART","Avenue Supermarts","Consumer",4000.0,0.0021],["ZOMATO","Zomato","Consumer",260.0,0.0034]];
+const START=1000000, KEY="tradesim-web-v1";
+const PAL=["#7C8CFF","#38BDF8","#FBBF24","#34D399","#A78BFA","#FB7185","#F472B6","#2DD4BF","#FB923C"];
+const $=s=>document.querySelector(s);
+const inr=v=>{const n=Math.abs(v).toFixed(2),[a,b]=n.split(".");let r=a.slice(-3),h=a.slice(0,-3);if(h)r=h.replace(/\B(?=(\d{2})+(?!\d))/g,",")+","+r;return(v<0?"-":"")+"₹"+r+"."+b};
+const sgn=v=>(v>0?"+":"")+inr(v), pct=v=>(v>0.004?"+":v<-0.004?"-":"")+Math.abs(v).toFixed(2)+"%";
+const cls=v=>v>0.004?"up":v<-0.004?"dn":"";
+const rnd=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return u/3-1};
+
+let st=load()||fresh();
+function fresh(){return{cash:START,hold:{},tx:[],watch:["TCS","RELIANCE","SBIN"],real:0}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+const stocks=DATA.map(([sym,name,sec,price,vol])=>{const h=[];let p=price;for(let i=0;i<60;i++){p*=1+rnd()*vol*3;h.push(p)}return{sym,name,sec,anchor:price,vol,price:p,prev:h[0],hist:h,flash:0}});
+const by=Object.fromEntries(stocks.map(s=>[s.sym,s]));
+let page="dash",sel="TCS",side="BUY",running=true,sector="All",q="",sort="Default",lastWatch="";
+
+const PAGES=[["dash","Dashboard","Your account, performance and the market at a glance"],["market","Market","Live simulated prices for "+stocks.length+" NSE-style stocks"],["port","Portfolio","What you hold right now and how it is performing"],["watch","Watchlist","The stocks you starred"],["hist","History","Every order you have placed"]];
+$("#nav").innerHTML=PAGES.map(p=>`<button data-p="${p[0]}">${p[1]}</button>`).join("");
+$("#nav").onclick=e=>{if(e.target.dataset.p)go(e.target.dataset.p)};
+
+function go(p){page=p;document.querySelectorAll(".page").forEach(x=>x.classList.remove("on"));
+ const el=$("#p-"+p);el.classList.add("on");
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+ const m=PAGES.find(x=>x[0]===p);$("#title").textContent=m[1];$("#sub").textContent=m[2];
+ $("#kpis").style.display=(p==="dash"||p==="port")?"grid":"none";
+ $("#side").style.display=(p==="hist"||p==="dash")?"none":"block";
+ $(".layout").style.gridTemplateColumns=(p==="hist"||p==="dash")?"1fr":"";
+ render(true);stagger(el);if(p==="dash"||p==="port")stagger($("#kpis"))}
+function stagger(el){[...el.children].forEach((c,i)=>{c.classList.remove("rise");void c.offsetWidth;c.style.animationDelay=i*70+"ms";c.classList.add("rise")})}
+
+function equity(){let v=0;for(const s in st.hold)v+=st.hold[s].q*by[s].price;return v}
+function invested(){let v=0;for(const s in st.hold)v+=st.hold[s].q*st.hold[s].avg;return v}
+function kpis(){const v=equity(),eq=st.cash+v,pnl=eq-START,un=v-invested(),n=Object.keys(st.hold).length;
+ const k=[["CASH BALANCE","#7C8CFF",inr(st.cash),"Available to trade",""],["PORTFOLIO VALUE","#3B82F6",inr(v),n+" stocks held",""],["TOTAL EQUITY","#8B5CF6",inr(eq),"Started with "+inr(START),""],["TOTAL P/L","#10B981",sgn(pnl),pct(pnl/START*100)+" overall return",cls(pnl)],["REALIZED P/L","#F59E0B",sgn(st.real),"Unrealized: "+sgn(un),cls(st.real)]];
+ $("#kpis").innerHTML=k.map(x=>`<div class="kpi"><i style="background:${x[1]}"></i><small>${x[0]}</small><b class="${x[4]}">${x[2]}</b><span>${x[3]}</span></div>`).join("")}
+
+function spark(s,w=120,h=50){const d=s.hist.slice(-40),mn=Math.min(...d),mx=Math.max(...d),sp=mx-mn||1,c=s.price>=s.prev?"#34D399":"#FB7185";
+ const pts=d.map((v,i)=>(i/(d.length-1)*w).toFixed(1)+","+(h-(v-mn)/sp*h).toFixed(1));
+ return`<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polygon points="0,${h} ${pts.join(" ")} ${w},${h}" fill="${c}" opacity=".15"/><polyline points="${pts.join(" ")}" fill="none" stroke="${c}" stroke-width="1.8"/></svg>`}
+const chg=s=>(s.price/s.prev-1)*100;
+function card(s){const c=chg(s);return`<div class="sc ${s.sym===sel?"sel":""} ${s.flash>0?"flashU":s.flash<0?"flashD":""}" data-s="${s.sym}"><button class="star ${st.watch.includes(s.sym)?"on":""}" data-star="${s.sym}">${st.watch.includes(s.sym)?"★":"☆"}</button><h4>${s.sym}</h4><small>${s.name}</small><div class="p">${inr(s.price)}</div><span class="pill ${cls(c)}">${pct(c)}</span>${spark(s)}<div class="f"><span>${s.sec}</span>${st.hold[s.sym]?`<span class="held">Held ${st.hold[s.sym].q}</span>`:""}</div></div>`}
+
+function render(force){kpis();
+ if(page==="dash"){const g=[...stocks].sort((a,b)=>chg(b)-chg(a)),eq=st.cash+equity();
+  $("#p-dash").innerHTML=`<div class="hero"><div><small style="color:var(--mut)">WELCOME BACK</small><h2 style="font-size:28px">${inr(eq)}</h2><span class="${cls(eq-START)}">${sgn(eq-START)} since you started</span></div><div style="color:var(--mut);max-width:320px">Search any of the ${stocks.length} stocks in Market, star favourites, then Buy or Sell. Everything is saved in your browser.</div></div>
+  <div class="card" style="margin-bottom:16px"><b>Top movers</b><div class="movers" style="margin-top:10px"><div style="display:block">${g.slice(0,5).map(s=>`<div><span>${s.sym}</span><span class="up">${pct(chg(s))}</span></div>`).join("")}</div><div style="display:block">${g.slice(-5).reverse().map(s=>`<div><span>${s.sym}</span><span class="dn">${pct(chg(s))}</span></div>`).join("")}</div></div></div>
+  <div class="card"><b>Equity</b><canvas id="eqc" height="200"></canvas></div>`;drawEq()}
+ if(page==="market"||page==="watch"){const w=page==="watch",el=$("#p-"+page);
+  if(!el.dataset.init){el.dataset.init=1;const secs=["All",...new Set(stocks.map(s=>s.sec))];
+   el.innerHTML=`<div class="tools"><input placeholder="Search by symbol or company..." id="${page}q"><select id="${page}s">${["Default","Top gainers","Top losers","Price: high to low","A to Z"].map(x=>`<option>${x}</option>`).join("")}</select></div>${w?"":`<div class="chips">${secs.map(x=>`<button class="chip ${x==="All"?"on":""}" data-sec="${x}">${x}</button>`).join("")}</div>`}<div class="grid ${w?"big":""}" id="${page}g"></div>`;
+   $("#"+page+"q").oninput=e=>{q=e.target.value.toLowerCase();render(true)};$("#"+page+"s").onchange=e=>{sort=e.target.value;render(true)};
+   el.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{sector=c.dataset.sec;el.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c));render(true)})}
+  let l=stocks.filter(s=>(!w||st.watch.includes(s.sym))&&(w||sector==="All"||s.sec===sector)&&(!q||(s.sym+s.name).toLowerCase().includes(q)));
+  if(sort==="Top gainers")l.sort((a,b)=>chg(b)-chg(a));if(sort==="Top losers")l.sort((a,b)=>chg(a)-chg(b));if(sort==="Price: high to low")l.sort((a,b)=>b.price-a.price);if(sort==="A to Z")l.sort((a,b)=>a.sym.localeCompare(b.sym));
+  $("#"+page+"g").innerHTML=l.length?l.map(card).join(""):`<div class="empty">${w?"Your watchlist is empty. Star a stock in Market.":"No stock matches your search."}</div>`}
+ if(page==="port"){const hs=Object.entries(st.hold).map(([s,h])=>({s,...h,v:h.q*by[s].price})).sort((a,b)=>b.v-a.v),tot=hs.reduce((a,h)=>a+h.v,0);
+  $("#p-port").innerHTML=`<div class="pf"><div class="card"><b>Allocation</b><canvas id="don" height="280"></canvas></div><div>${hs.length?hs.map((h,i)=>{const p=h.v-h.q*h.avg;return`<div class="card hold" style="border-left-color:${PAL[i%9]}" data-s="${h.s}"><div><b style="font-size:16px">${h.s}</b> <small style="color:var(--mut)">${by[h.s].name}</small><br><small style="color:var(--mut)">${h.q} shares @ avg ${inr(h.avg)}</small></div><div style="text-align:right"><b>${inr(h.v)}</b><br><span class="pill ${cls(p)}">${sgn(p)} (${pct(p/(h.q*h.avg)*100)})</span></div><div class="bar"><i style="width:${tot?h.v/tot*100:0}%;background:${PAL[i%9]}"></i></div><div class="acts"><button style="background:#10B981" data-act="BUY" data-s="${h.s}">Buy</button><button style="background:#EF4444" data-act="SELL" data-s="${h.s}">Sell</button></div></div>`}).join(""):`<div class="empty">You do not own any shares yet. Open Market and buy your first stock.</div>`}</div></div>`;drawDon(hs,tot)}
+ if(page==="hist"){const t=st.tx;
+  $("#p-hist").innerHTML=t.length?`<div class="tl">${t.slice(0,150).map(x=>{const b=x.type==="BUY",d=new Date(x.t);return`<div class="te" style="--c:${b?"#34D399":"#FB7185"}"><time><b>${d.toLocaleTimeString("en-GB")}</b>${d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})}</time><div class="card"><div><b class="${b?"up":"dn"}">${b?"BOUGHT":"SOLD"} ${x.q} ${x.s}</b><br><small style="color:var(--mut)">at ${inr(x.p)} per share</small></div><div style="text-align:right"><b>${inr(x.q*x.p)}</b>${b?"":`<br><span class="pill ${cls(x.pnl)}">P/L ${sgn(x.pnl)}</span>`}</div></div></div>`}).join("")}</div>`:`<div class="empty">No orders yet. Your buy and sell orders will appear here.</div>`}
+ chart();ticket()}
+
+function line(cv,data,color){const r=devicePixelRatio||1,w=cv.clientWidth,h=+cv.getAttribute("height");cv.width=w*r;cv.height=h*r;const g=cv.getContext("2d");g.scale(r,r);g.clearRect(0,0,w,h);
+ if(data.length<2)return;const mn=Math.min(...data),mx=Math.max(...data),sp=mx-mn||1,pd=8,X=i=>pd+i/(data.length-1)*(w-pd*2),Y=v=>h-pd-(v-mn)/sp*(h-pd*2-10);
+ g.strokeStyle="#1F2A44";for(let i=0;i<4;i++){g.beginPath();g.moveTo(0,10+i*(h-30)/3);g.lineTo(w,10+i*(h-30)/3);g.stroke()}
+ const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,color+"55");gr.addColorStop(1,color+"00");
+ g.beginPath();data.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.strokeStyle=color;g.lineWidth=2;g.stroke();g.lineTo(X(data.length-1),h);g.lineTo(X(0),h);g.fillStyle=gr;g.fill()}
+function chart(){const s=by[sel];if(!s||$("#side").style.display==="none")return;$("#chTitle").textContent=s.sym+" | "+s.name;const c=chg(s);$("#chHead").innerHTML=`<span class="${cls(c)}">${inr(s.price)} ${pct(c)}</span>`;line($("#chart"),s.hist,c>=0?"#34D399":"#FB7185")}
+const eqHist=[];function drawEq(){const c=$("#eqc");if(c)line(c,eqHist.length>1?eqHist:[START,START],"#7C8CFF")}
+function drawDon(hs,tot){const cv=$("#don");if(!cv)return;const r=devicePixelRatio||1,w=cv.clientWidth,h=280;cv.width=w*r;cv.height=h*r;const g=cv.getContext("2d");g.scale(r,r);const cx=w/2,cy=130,R=95;
+ g.lineWidth=28;g.strokeStyle="#2A3757";g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();let a=-Math.PI/2,sig=hs.map(x=>x.s).join(),t0=sig===window._sig?-1e9:performance.now();window._sig=sig;
+ const lbl=(a,b,c)=>{g.fillStyle="#9AA6C3";g.font="bold 11px sans-serif";g.textAlign="center";g.fillText(a,cx,cy-12);g.fillStyle="#F1F5F9";g.font="bold 18px sans-serif";g.fillText(b,cx,cy+10);g.fillStyle="#9AA6C3";g.font="11px sans-serif";g.fillText(c,cx,cy+28)};
+ (function f(now){const k=Math.min(1,(now-t0)/900),e=1-Math.pow(1-k,3);if(!document.body.contains(cv))return;g.clearRect(0,0,w,h);g.lineWidth=28;g.strokeStyle="#2A3757";g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();let s=-Math.PI/2,used=0;
+  hs.forEach((x,i)=>{const part=x.v/tot*Math.PI*2,vis=Math.max(0,Math.min(part,Math.PI*2*e-used));used+=part;if(vis>0){g.strokeStyle=PAL[i%9];g.beginPath();g.arc(cx,cy,R,s,s+vis-.03);g.stroke()}s+=part});
+  lbl("TOTAL VALUE",inr(tot),hs.length+" stocks");g.textAlign="left";g.font="12px sans-serif";hs.forEach((x,i)=>{g.fillStyle=PAL[i%9];g.fillRect(14+(i%3)*90,250+Math.floor(i/3)*18,9,9);g.fillStyle="#9AA6C3";g.fillText(x.s+" "+Math.round(x.v/tot*100)+"%",28+(i%3)*90,259+Math.floor(i/3)*18)});
+  if(k<1)requestAnimationFrame(f)})(performance.now())}
+
+function ticket(){const s=by[sel];if(!s)return;const n=Math.max(1,parseInt($("#q").value)||1),h=st.hold[sel]?.q||0;
+ $("#tkSym").textContent=" | "+s.sym;$("#tkP").textContent=inr(s.price);$("#tkC").textContent=inr(n*s.price);$("#tkH").textContent=h+" shares";
+ $("#tkA").textContent=inr(side==="BUY"?st.cash-n*s.price:st.cash+n*s.price);
+ $("#go").textContent=(side==="BUY"?"Buy ":"Sell ")+n+" "+s.sym;$("#go").className="go"+(side==="SELL"?" sell":"")}
+function pick(sym){sel=sym;render(true)}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),4200)}
+
+function trade(){const s=by[sel],n=parseInt($("#q").value);$("#err").textContent="";
+ if(!(n>0)){$("#err").textContent="Enter a whole number of shares (1 or more).";return}
+ const cost=+(n*s.price).toFixed(2);
+ if(side==="BUY"){if(cost>st.cash){$("#err").textContent="Insufficient funds: this order needs "+inr(cost)+" but only "+inr(st.cash)+" is available.";return}
+  const h=st.hold[sel]||{q:0,avg:0};h.avg=(h.q*h.avg+cost)/(h.q+n);h.q+=n;st.hold[sel]=h;st.cash-=cost;st.tx.unshift({t:Date.now(),type:"BUY",s:sel,q:n,p:s.price,pnl:0});toast("Bought "+n+" "+sel+" at "+inr(s.price)+" (total "+inr(cost)+")")}
+ else{const h=st.hold[sel];if(!h||h.q<n){$("#err").textContent="You only hold "+(h?h.q:0)+" shares of "+sel+".";return}
+  const pnl=n*(s.price-h.avg);st.real+=pnl;st.cash+=cost;h.q-=n;if(!h.q)delete st.hold[sel];st.tx.unshift({t:Date.now(),type:"SELL",s:sel,q:n,p:s.price,pnl});toast("Sold "+n+" "+sel+" at "+inr(s.price)+" (total "+inr(cost)+")")}
+ save();burst(side==="BUY");render(true)}
+
+function burst(buy){const cv=$("#fx"),g=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;const col=buy?["#34D399","#10B981","#7C8CFF","#FBBF24","#38BDF8"]:["#FB7185","#F59E0B","#A78BFA","#FBBF24","#38BDF8"];
+ const r=$("#go").getBoundingClientRect(),P=Array.from({length:100},()=>{const d=-Math.PI/2+(Math.random()-.5)*3.4,v=5+Math.random()*12;return{x:r.left+r.width/2,y:r.top,vx:Math.cos(d)*v,vy:Math.sin(d)*v,a:Math.random()*6,s:(Math.random()-.5)*.5,c:col[Math.random()*5|0],w:6+Math.random()*6,h:3+Math.random()*4}}),t0=performance.now();
+ (function f(now){const t=(now-t0)/2000;g.clearRect(0,0,cv.width,cv.height);if(t>=1)return;g.globalAlpha=Math.min(1,(1-t)/.35);P.forEach(p=>{p.vy+=.38;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()});requestAnimationFrame(f)})(t0)}
+
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.dataset.star){const i=st.watch.indexOf(t.dataset.star);i<0?st.watch.push(t.dataset.star):st.watch.splice(i,1);save();render(true);e.stopPropagation();return}
+ if(t.dataset.act){side=t.dataset.act;$("#tb").classList.toggle("on",side==="BUY");$("#ts").classList.toggle("on",side==="SELL");pick(t.dataset.s);return}
+ const c=t.closest(".sc,.hold");if(c&&c.dataset.s)pick(c.dataset.s)});
+document.addEventListener("dblclick",e=>{const c=e.target.closest(".sc");if(c){side="BUY";$("#tb").classList.add("on");$("#ts").classList.remove("on");$("#q").focus()}});
+$("#tb").onclick=()=>{side="BUY";$("#tb").classList.add("on");$("#ts").classList.remove("on");ticket()};
+$("#ts").onclick=()=>{side="SELL";$("#ts").classList.add("on");$("#tb").classList.remove("on");ticket()};
+$("#q").oninput=ticket;$("#qp").onclick=()=>{$("#q").value=(+$("#q").value||0)+1;ticket()};$("#qm").onclick=()=>{$("#q").value=Math.max(1,(+$("#q").value||2)-1);ticket()};
+$("#qmax").onclick=()=>{const s=by[sel];$("#q").value=Math.max(1,side==="BUY"?Math.floor(st.cash/s.price):(st.hold[sel]?.q||1));ticket()};
+$("#go").onclick=trade;
+$("#pause").onclick=()=>{running=!running;$("#pause").textContent=running?"Pause Market":"Resume Market";$("#liveT").textContent=running?"Market is live":"Market paused"};
+$("#reset").onclick=()=>{if(confirm("Reset your account to ₹10,00,000?")){st=fresh();save();eqHist.length=0;render(true);toast("Account reset")}};
+
+setInterval(()=>{if(!running)return;stocks.forEach(s=>{const old=s.price;let p=old*(1+rnd()*s.vol*3+(s.anchor-old)/s.anchor*.01);p=Math.max(p,s.anchor*.3);s.price=+p.toFixed(2);s.flash=Math.sign(s.price-old);s.hist.push(s.price);if(s.hist.length>120)s.hist.shift()});
+ eqHist.push(st.cash+equity());if(eqHist.length>150)eqHist.shift();
+ if(page==="market"||page==="watch"){/* update cards in place */ render(false)}else render(false)},2000);
+go("dash");
+</script>
+</body>
+</html>

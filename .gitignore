@@ -1,0 +1,20 @@
+# Build output
+target/
+out/
+*.class
+
+# Runtime data created by the app (user's own records)
+data/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/
+
+# OS files
+.DS_Store
+Thumbs.db
